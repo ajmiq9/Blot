@@ -2,825 +2,475 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>حاسبة البلوت</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<style>
-  /* =========================================
-     المتغيرات والألوان
-     ========================================= */
-  :root {
-    --bg: #0a0a0f;
-    --surface: #12121a;
-    --surface2: #1a1a28;
-    --border: rgba(255,255,255,0.07);
-    --text: #f0f0f0;
-    --text-muted: #8e8eab;
-    --text-dim: #50506b;
-    --danger: #ff4747;
-    
-    --radius: 20px;
-    --radius-sm: 12px;
-
-    --p0-us-dark: #4fffb0; --p0-them-dark: #ff6b8a;
-    --p1-us-dark: #4facfe; --p1-them-dark: #ff9a44;
-    --p2-us-dark: #f5c842; --p2-them-dark: #b366ff;
-    --p3-us-dark: #a8ff78; --p3-them-dark: #ff4747;
-
-    --p0-us-light: #0096c7; --p0-them-light: #e63946;
-    --p1-us-light: #2a9d8f; --p1-them-light: #e76f51;
-    --p2-us-light: #4361ee; --p2-them-light: #b5179e;
-    --p3-us-light: #2d6a4f; --p3-them-light: #d90429;
-
-    --p0-us: var(--p0-us-dark); --p0-them: var(--p0-them-dark);
-    --p1-us: var(--p1-us-dark); --p1-them: var(--p1-them-dark);
-    --p2-us: var(--p2-us-dark); --p2-them: var(--p2-them-dark);
-    --p3-us: var(--p3-us-dark); --p3-them: var(--p3-them-dark);
-
-    --us-glow: rgba(79, 255, 176, 0.25);
-    --them-glow: rgba(255, 107, 138, 0.25);
-  }
-
-  body.light-theme {
-    --bg: #f4f4f9;
-    --surface: #ffffff;
-    --surface2: #f0f0f5;
-    --border: rgba(0,0,0,0.1);
-    --text: #12121a;
-    --text-muted: #50506b;
-    --text-dim: #8e8eab;
-
-    --p0-us: var(--p0-us-light); --p0-them: var(--p0-them-light);
-    --p1-us: var(--p1-us-light); --p1-them: var(--p1-them-light);
-    --p2-us: var(--p2-us-light); --p2-them: var(--p2-them-light);
-    --p3-us: var(--p3-us-light); --p3-them: var(--p3-them-light);
-  }
-
-  body[data-palette="0"] { --us-color: var(--p0-us); --them-color: var(--p0-them); --us-glow: rgba(79,255,176,0.25); --them-glow: rgba(255,107,138,0.25); }
-  body[data-palette="1"] { --us-color: var(--p1-us); --them-color: var(--p1-them); --us-glow: rgba(79,172,254,0.25); --them-glow: rgba(255,154,68,0.25); }
-  body[data-palette="2"] { --us-color: var(--p2-us); --them-color: var(--p2-them); --us-glow: rgba(245,200,66,0.25); --them-glow: rgba(179,102,255,0.25); }
-  body[data-palette="3"] { --us-color: var(--p3-us); --them-color: var(--p3-them); --us-glow: rgba(168,255,120,0.25); --them-glow: rgba(255,71,71,0.25); }
-
-  /* =========================================
-     التنسيقات العامة
-     ========================================= */
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: 'Tajawal', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; position: relative; -webkit-tap-highlight-color: transparent; transition: background 0.3s, color 0.3s; }
-  .app { max-width: 480px; margin: 0 auto; padding: 15px 16px 40px; position: relative; z-index: 1; }
-
-  /* =========================================
-     لوحة النتائج
-     ========================================= */
-  .scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; gap: 15px; align-items: center; margin-bottom: 24px; margin-top: 20px; }
-  .score-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 10px; text-align: center; position: relative; overflow: hidden; }
-  .score-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--us-color); }
-  .score-card.them::before { background: var(--them-color); }
-  
-  .score-label { font-size: 1.2rem; font-weight: 700; margin-bottom: 5px; color: var(--us-color); display: flex; align-items: center; justify-content: center; gap: 5px; }
-  .score-card.them .score-label { color: var(--them-color); }
-  
-  /* تنسيق شارة الستريك الجديدة */
-  .streak-badge { font-size: 1.1rem; color: var(--text-muted); background: var(--surface2); padding: 2px 8px; border-radius: 8px; border: 1px solid var(--border); }
-  body:not(.light-theme) .score-card.us .streak-badge { border-color: rgba(79, 255, 176, 0.3); }
-  body:not(.light-theme) .score-card.them .streak-badge { border-color: rgba(255, 107, 138, 0.3); }
-  
-  .score-value { font-size: 3.5rem; font-weight: 900; line-height: 1; }
-  body:not(.light-theme) .score-card.us .score-value { color: #fff; text-shadow: 0 0 10px var(--us-glow); }
-  body:not(.light-theme) .score-card.them .score-value { color: #fff; text-shadow: 0 0 10px var(--them-glow); }
-  body.light-theme .score-card.us .score-value { color: var(--us-color); }
-  body.light-theme .score-card.them .score-value { color: var(--them-color); }
-  .score-value.bump { transform: scale(1.2); transition: 0.3s; }
-
-  .vs-divider { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-  .vs-text { font-size: 0.9rem; font-weight: 800; color: var(--text-dim); }
-  .btn-settings-inline { background: transparent; border: none; font-size: 1.5rem; cursor: pointer; }
-  .btn-speaker { background: var(--surface2); border: 1px solid var(--border); border-radius: 50%; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; cursor: pointer; color: var(--text); }
-
-  /* =========================================
-     حقول الإدخال
-     ========================================= */
-  .input-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; }
-  .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
-  .input-group { display: flex; flex-direction: column; gap: 8px; }
-  .input-group label { font-size: 1rem; font-weight: 700; text-align: center; color: var(--us-color); }
-  .input-group.them label { color: var(--them-color); }
-  .input-group input { background: var(--surface2); border: 2px solid var(--border); border-radius: var(--radius-sm); padding: 16px 10px; font-family: 'Tajawal'; font-size: 1.6rem; font-weight: 700; color: var(--text); text-align: center; width: 100%; outline: none; transition: 0.2s; }
-  .input-group input:focus { border-color: var(--us-color); }
-  
-  .btn-register { width: 100%; padding: 16px; background: linear-gradient(135deg, var(--us-color), var(--them-color)); border: none; border-radius: var(--radius-sm); font-family: 'Tajawal', sans-serif; font-size: 1.8rem; font-weight: 900; color: #fff; cursor: pointer; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); }
-  .action-row { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 10px; margin-top: 10px; }
-  .btn-action { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px; padding: 8px 0; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; font-family: 'Tajawal', sans-serif; font-size: 0.95rem; font-weight: 700; color: var(--text); cursor: pointer; transition: 0.2s; }
-  .btn-action:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  /* =========================================
-     سجل الجولات
-     ========================================= */
-  .history-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; padding-top: 10px; }
-  .history-list { list-style: none; max-height: 250px; overflow-y: auto; }
-  .history-item { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; text-align: center; }
-  .round-badge { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 0.95rem; color: var(--text-muted); }
-  .history-score.us { color: var(--us-color); font-weight: 800; font-size: 1.4rem; }
-  .history-score.them { color: var(--them-color); font-weight: 800; font-size: 1.4rem; }
-  .empty-state { padding: 30px; text-align: center; color: var(--text-dim); }
-
-  /* =========================================
-     النوافذ المنبثقة
-     ========================================= */
-  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
-  .modal-content { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; width: 90%; max-width: 380px; max-height: 90vh; overflow-y: auto; }
-  .settings-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-  .close-btn { background: none; border: none; color: var(--danger); font-size: 2rem; cursor: pointer; }
-  
-  .setting-group { margin-bottom: 15px; }
-  .setting-group label { display: block; font-size: 0.9rem; margin-bottom: 8px; font-weight: 700; }
-  .btn-toggle-theme, .btn-save-edit, .btn-new-game { width: 100%; padding: 12px; border-radius: 8px; border: none; font-family: 'Tajawal'; font-weight: 800; cursor: pointer; margin-top: 10px; }
-  .btn-toggle-theme { background: var(--surface2); color: var(--text); }
-  
-  body:not(.light-theme) .btn-save-edit { background: var(--us-color); color: #000; }
-  body.light-theme .btn-save-edit { background: var(--us-color); color: #fff; }
-
-  .color-themes { display: flex; gap: 15px; justify-content: center; margin-top: 10px; }
-  .color-btn { width: 44px; height: 44px; border-radius: 50%; border: none; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.2); overflow: hidden; padding: 0; }
-  .color-btn.active { transform: scale(1.15); box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--text); }
-  .color-btn[data-idx="0"] { background: linear-gradient(135deg, var(--p0-us) 0%, var(--p0-us) 50%, var(--p0-them) 50%, var(--p0-them) 100%); }
-  .color-btn[data-idx="1"] { background: linear-gradient(135deg, var(--p1-us) 0%, var(--p1-us) 50%, var(--p1-them) 50%, var(--p1-them) 100%); }
-  .color-btn[data-idx="2"] { background: linear-gradient(135deg, var(--p2-us) 0%, var(--p2-us) 50%, var(--p2-them) 50%, var(--p2-them) 100%); }
-  .color-btn[data-idx="3"] { background: linear-gradient(135deg, var(--p3-us) 0%, var(--p3-us) 50%, var(--p3-them) 50%, var(--p3-them) 100%); }
-
-  .winner-content { text-align: center; border: 2px solid; }
-  .winner-content.us-win { border-color: var(--us-color); box-shadow: 0 0 20px var(--us-glow); }
-  .winner-content.them-win { border-color: var(--them-color); box-shadow: 0 0 20px var(--them-glow); }
-  .winner-icon { font-size: 4rem; margin-bottom: 10px; }
-  .winner-title { font-size: 1.8rem; font-weight: 900; margin-bottom: 10px; }
-  .winner-score { font-size: 1.4rem; margin-bottom: 20px; font-weight: 700; }
-  .btn-new-game { background: linear-gradient(135deg, var(--us-color), var(--them-color)); color: #fff; }
-  .btn-back { background: transparent; border: 1px solid var(--text-muted); color: var(--text-muted); width: 100%; padding: 10px; border-radius: 8px; margin-top: 10px; cursor: pointer; }
-
-  .text-input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-family: 'Tajawal'; margin-bottom: 10px; font-size: 0.9rem; outline: none; }
-  .text-area { resize: none; height: 80px; }
-  
-  .archive-list { list-style: none; margin-top: 10px; }
-  .archive-item { background: var(--surface2); padding: 15px; border-radius: 12px; margin-bottom: 10px; border: 1px solid var(--border); cursor: pointer; transition: 0.2s; }
-  .archive-item:hover { background: var(--surface); border-color: var(--us-color); }
-  .archive-item-header { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.85rem; color: var(--text-dim); }
-  .archive-item-score { font-size: 1.2rem; font-weight: 800; text-align: center; }
-  
-  .details-box { background: var(--surface2); padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid var(--border); font-size: 0.95rem; line-height: 1.6; text-align: right; }
-  .details-box h4 { margin-bottom: 10px; color: var(--us-color); text-align: center; border-bottom: 1px solid var(--border); padding-bottom: 5px; }
-  .details-round { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border); padding: 5px 0; }
-  
-  .btn-share { background: #1da1f2; color: #fff; }
-  .btn-delete { background: var(--danger); color: #fff; }
-
-  .splash-screen { position: fixed; inset: 0; background: var(--bg); z-index: 9999; display: flex; align-items: center; justify-content: center; transition: 0.5s; text-align: center; flex-direction: column; }
-  .splash-screen.hidden { opacity: 0; visibility: hidden; }
-  .spinner { width: 45px; height: 45px; border: 4px solid var(--surface2); border-top-color: var(--us-color); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px; }
-  @keyframes spin { to { transform: rotate(360deg); } }  
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#4fffb0">
 <link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#123c36">
+<script>
+/* ====================== الإعدادات — عدّل من هنا ====================== */
+const CONFIG = {
+  winScore: 152,
+  zeroMinPoints: 16,        // أقل نقاط للجولة عشان تنحسب صفرية
+  splashMs: 500,
+  author: 'سلطان',
+  maxSeconds: { zero: 6, end: 15, kaboot: 15 },  // أقصى مدة تشغيل وتسجيل
+  categories: { zero: 'جولة صفرية', end: 'ختام الصكة', kaboot: 'صكة صفرية (الخسران 0)' },
+  sounds: {                 // الأصوات الأساسية: [الاسم، الرابط]
+    zero: [['مافيه مستوى','mafeh_mstwa.mp3'],['كلك','Klk.mp3'],['فيه أحد','Feh_a7d.mp3'],['مستواك نم','Mstwak_nem.mp3']],
+    end: [['ضحك','https://www.myinstants.com/media/sounds/africa-crying-laugh-commercial.mp3'],
+          ['دجاج','https://www.myinstants.com/media/sounds/dnlwd-sdy-mrg-mynkhrft.mp3'],
+          ['أسم أمك','https://www.myinstants.com/media/sounds/-audiotrimmer_9dvaFN0.mp3'],
+          ['أنكارا ميسي','https://www.myinstants.com/media/sounds/ankara-messi.mp3']],
+    kaboot: []
+  },
+  // ألوان الفريقين: [لنا نهاري، لهم نهاري، لنا ليلي، لهم ليلي]
+  palettes: [['#08705a','#b3263e','#4fffb0','#ff6b8a'],['#1565a8','#b85a12','#4facfe','#ff9a44'],
+             ['#3348c4','#9c1878','#f5c842','#b366ff'],['#2d6a4f','#c00424','#a8ff78','#ff5c5c']]
+};
+</script>
+<style>
+:root{--bg:#123c36;--paper:#f6f1e3;--ink:#1d1b18;--soft:#736c60;--line:#cfc5ae;--field:#fffdf6;--us:#08705a;--them:#b3263e}
+body.dark{--bg:#07110f;--paper:#14201d;--ink:#f2eee2;--soft:#9aa59f;--line:#2e403b;--field:#0d1715}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Tajawal,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
+.app{max-width:480px;margin:auto;padding:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--field);border-radius:6px;padding:10px;font-weight:700}
+button:disabled{opacity:.4}
+input,select,textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:10px;margin-bottom:8px}
+.sheet{background:var(--paper);border-radius:4px 4px 14px 14px;overflow:hidden;box-shadow:0 10px 30px #0006}
+.sadu{height:14px;background:conic-gradient(from 135deg at top,#a51f2d 90deg,#111 0) 0 0/18px 100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.team{text-align:center;padding:10px;color:var(--us)}
+.team+.team{color:var(--them);border-inline-start:3px double var(--line)}
+.team b{font-family:'Reem Kufi';font-size:1.5rem}
+.team small{display:block;color:var(--soft);min-height:1.5em}
+.score{font:700 4.6rem/1.1 'Reem Kufi'}
+#history{list-style:none;height:34vh;overflow:auto;border-top:3px double var(--line)}
+#history li{display:grid;grid-template-columns:1fr auto 1fr;text-align:center;align-items:center;padding:7px;border-bottom:1px solid var(--line);font:500 1.5rem 'Reem Kufi'}
+#history li span:first-child{color:var(--us)}
+#history li span:last-child{color:var(--them)}
+#history small{font:.8rem Tajawal;color:var(--soft);width:56px}
+#history .empty{display:block;font:1rem Tajawal;color:var(--soft);padding:30px}
+.entry{padding:12px;border-top:1px solid var(--line)}
+.entry input{text-align:center;font:700 1.8rem 'Reem Kufi'}
+.primary{background:var(--us);border-color:var(--us);color:#fff}
+body.dark .primary{color:#000}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.row>*{flex:1;margin-bottom:0}
+.row>.tight{flex:none}
+dialog{margin:auto;width:92%;max-width:400px;max-height:88vh;border:0;border-radius:14px;padding:18px;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#000b}
+dialog h3{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+dialog>button,.wide{width:100%;margin-top:8px}
+dialog p{margin:8px 0;line-height:1.7}
+.dot{height:40px}
+#skip{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline:25%;z-index:5;background:#111;color:#fff}
+#splash{position:fixed;inset:0;background:var(--bg);color:#fff;display:grid;place-content:center;text-align:center;z-index:9}
+#splash img{width:180px;border-radius:32px;margin-bottom:16px}
+[hidden]{display:none!important}
+/* الواجهة القديمة */
+body.classic{--bg:#f4f4f9;--paper:#fff;--ink:#12121a;--soft:#50506b;--line:#0002;--field:#f0f0f5;font-family:Tajawal}
+body.classic.dark{--bg:#0a0a0f;--paper:#12121a;--ink:#f0f0f0;--soft:#8e8eab;--line:#fff1;--field:#1a1a28}
+.classic .sheet{background:none;box-shadow:none;overflow:visible}
+.classic .sadu{display:none}
+.classic .board,.classic .entry,.classic #history{background:var(--paper);border:1px solid var(--line);border-radius:20px;margin-bottom:16px}
+.classic .team{border-top:4px solid var(--us);border-radius:20px}
+.classic .team+.team{border-top-color:var(--them);border-inline-start:0}
+.classic .score,.classic #history li{font-family:Tajawal;font-weight:900}
+.classic .play{display:flex;flex-direction:column}
+.classic .entry{order:-1}
+.classic .primary{background:linear-gradient(135deg,var(--us),var(--them));border:0;color:#fff;text-shadow:0 1px 3px #000a}
+</style>
 </head>
-<body data-palette="0">
+<body>
+<div id="splash"><img src="icon-192.png" alt=""><h1>حاسبة البلوت</h1><p id="author"></p></div>
 
-<div id="splash-screen" class="splash-screen">
-  <div class="splash-content" style="display: flex; flex-direction: column; align-items: center;">
-    <img src="https://raw.githubusercontent.com/ajmiq9/Blot/e8fc9203c81d6ca284735d23438b12bf6c91241a/icon-192.png" 
-         alt="App Icon" 
-         style="width: 250px; height: 250px; border-radius: 40px; margin-top: -250px; margin-bottom: 25px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); object-fit: cover;">
-    <h1 class="splash-title" style="margin-bottom:20px">حاسبة البلوت</h1>
-    <div class="spinner"></div>
-    <p style="font-weight:700; color:var(--text-dim)">تطوير: سلطان</p>
+<main class="app">
+  <div class="row" style="margin:0 0 10px">
+    <button onclick="show('settings')">⚙️ الإعدادات</button>
+    <button onclick="stopSounds();speakScore()">🔊 انطق النتيجة</button>
   </div>
-</div>
-
-<div class="app">
-
-  <div class="scoreboard">
-    <div class="score-card us">
-      <div class="score-label">لنا <span id="streak-us" class="streak-badge">0</span></div>
-      <div class="score-value" id="score-us">0</div>
+  <div class="sheet">
+    <div class="sadu"></div>
+    <div class="two board" style="gap:0">
+      <div class="team"><b>لنا</b><div class="score" id="scoreUs"></div><small id="winsUs"></small></div>
+      <div class="team"><b>لهم</b><div class="score" id="scoreThem"></div><small id="winsThem"></small></div>
     </div>
-    <div class="vs-divider">
-      <button class="btn-settings-inline" onclick="toggleModal('settings-modal')">⚙️</button>
-      <div class="vs-text">ضد</div>
-      <button class="btn-speaker" onclick="speakScore()">🔊</button>
-    </div>
-    <div class="score-card them">
-      <div class="score-label">لهم <span id="streak-them" class="streak-badge">0</span></div>
-      <div class="score-value" id="score-them">0</div>
-    </div>
-  </div>
-
-  <div class="input-section">
-    <div class="input-row">
-      <div class="input-group us">
-        <label>لنا</label>
-        <input type="number" id="input-us" placeholder="0" inputmode="numeric">
-      </div>
-      <div class="input-group them">
-        <label>لهم</label>
-        <input type="number" id="input-them" placeholder="0" inputmode="numeric">
-      </div>
-    </div>
-    <div class="action-row">
-      <button class="btn-action" id="btn-reset" onclick="openResetModal()" disabled>صكة<br>جديدة</button>
-      <button class="btn-register" onclick="register()">تسجيل</button>
-      <button class="btn-action" id="btn-undo" onclick="undo()" disabled>تراجع<br><span style="font-size: 1.4rem; margin-top: 2px;">⟲</span></button>
-    </div>
-  </div>
-
-  <div class="history-section">
-    <ul class="history-list" id="history-list">
-      <li class="empty-state" id="empty-state">لم يتم تسجيل أبناط بعد</li>
-    </ul>
-  </div>
-
-  <div class="modal" id="settings-modal">
-    <div class="modal-content">
-      <div class="settings-header"><span>الإعدادات</span><button class="close-btn" onclick="toggleModal('settings-modal')">×</button></div>
-      
-      <div class="setting-group">
-        <button class="btn-toggle-theme" onclick="openArchiveModal()" style="background:var(--us-color); color:#fff; text-shadow:1px 1px 2px rgba(0,0,0,0.5);">سجل الصكات المحفوظة 🗂️</button>
-      </div>
-
-      <div class="setting-group"><button class="btn-toggle-theme" onclick="toggleTheme()">تبديل المظهر 🌓</button></div>
-      
-      <div class="setting-group">
-        <label>ألوان الفريقين:</label>
-        <div class="color-themes">
-          <button class="color-btn" data-idx="0" onclick="setThemePalette('0', this)"></button>
-          <button class="color-btn" data-idx="1" onclick="setThemePalette('1', this)"></button>
-          <button class="color-btn" data-idx="2" onclick="setThemePalette('2', this)"></button>
-          <button class="color-btn" data-idx="3" onclick="setThemePalette('3', this)"></button>
+    <div class="play">
+      <ul id="history"></ul>
+      <div class="entry">
+        <div class="two">
+          <input id="inUs" type="number" inputmode="numeric" placeholder="لنا">
+          <input id="inThem" type="number" inputmode="numeric" placeholder="لهم">
+        </div>
+        <div class="row" style="margin:0">
+          <button id="undoBtn" onclick="undo()">تراجع</button>
+          <button class="primary" style="flex:2;font-size:1.4rem" onclick="register()">سجّل</button>
+          <button onclick="show('reset')">صكة جديدة</button>
         </div>
       </div>
-      
-      <div class="setting-group">
-        <label>مؤثرات الفوز والخسارة:</label>
-        <select id="sound-select" onchange="saveSoundSetting()" class="text-input" style="margin:0;">
-          <option value="random">عشوائي</option>
-          <option value="0">ضحك</option>
-          <option value="1">دجاج</option>
-          <option value="2">أسم أمك</option>
-          <option value="3">أنكارا ميسي</option>
-        </select>
-      </div>
-
-      <div class="setting-group">
-        <label>صوت القارئ (الناطق):</label>
-        <select id="voice-select" onchange="saveVoice()" class="text-input" style="margin:0;">
-          <option value="">جاري تجهيز الأصوات...</option>
-        </select>
-      </div>
-      
-      <div class="setting-group" style="display:flex;justify-content:space-between;align-items:center">
-        <label style="margin:0;">منع إقفال الشاشة:</label>
-        <input type="checkbox" id="wake-lock-toggle" onchange="toggleWakeLock()" style="transform:scale(1.5);">
-      </div>
     </div>
   </div>
+</main>
+<button id="skip" hidden onclick="skipSound()">تخطي الصوت</button>
 
-  <div class="modal" id="edit-modal">
-    <div class="modal-content">
-      <div class="settings-header"><span id="edit-title">تعديل</span><button class="close-btn" onclick="toggleModal('edit-modal')">×</button></div>
-      <div class="input-row">
-        <div class="input-group us"><label>لنا</label><input type="number" id="edit-us" inputmode="numeric" onfocus="this.select()"></div>
-        <div class="input-group them"><label>لهم</label><input type="number" id="edit-them" inputmode="numeric" onfocus="this.select()"></div>
-      </div>
-      <input type="hidden" id="edit-round-id">
-      <button class="btn-save-edit" onclick="saveEdit()">حفظ التعديل ✓</button>
-    </div>
-  </div>
+<dialog id="settings">
+  <h3>الإعدادات <button onclick="hide('settings')">إغلاق</button></h3>
+  <button class="wide primary" onclick="openSounds()">أصوات التعليق</button>
+  <button class="wide" onclick="openArchive()">سجل الصكات المحفوظة</button>
+  <button class="wide" onclick="toggleLook('dark')">تبديل المظهر</button>
+  <button class="wide" id="lookBtn" onclick="toggleLook('classic')"></button>
+  <p>ألوان الفريقين</p><div class="row" id="palettes"></div>
+  <p>صوت الناطق</p><select id="voice" onchange="save('baloot_voice',this.value)"></select>
+  <label class="row">منع إقفال الشاشة <input class="tight" style="width:24px" type="checkbox" id="wake" onchange="keepAwake()"></label>
+</dialog>
 
-  <div class="modal" id="winner-modal">
-    <div class="modal-content winner-content" id="winner-card">
-      <div class="winner-icon" id="winner-icon">🏆</div>
-      <div class="winner-title" id="winner-title">فوز!</div>
-      <div class="winner-score" id="winner-score">0 - 0</div>
-      
-      <button class="btn-new-game" onclick="openResetModal()">صكة جديدة 🃏</button>
-      <button class="btn-toggle-theme" style="background:var(--them-color); color:#fff; text-shadow:1px 1px 2px rgba(0,0,0,0.5);" onclick="openSaveGameModal()">حفظ الصكة 💾</button>
-      <button class="btn-back" onclick="toggleModal('winner-modal')">العودة للنشرة</button>
-    </div>
-  </div>
+<dialog id="sounds">
+  <h3>أصوات التعليق <button onclick="hide('sounds')">إغلاق</button></h3>
+  <select id="cat" onchange="renderSounds()"></select>
+  <div id="soundList"></div>
+  <p>إضافة صوت</p>
+  <input id="soundName" placeholder="اسم الصوت">
+  <button class="wide" id="recBtn" onclick="record()">ابدأ التسجيل</button>
+  <p>أو ارفع ملف، وحدد من أي ثانية يبدأ:</p>
+  <input id="soundStart" type="number" min="0" inputmode="decimal" placeholder="من الثانية 0">
+  <input id="soundFile" type="file" accept="audio/*,.mp3">
+  <p id="limit"></p>
+  <button class="primary" onclick="uploadSound()">أضف الملف</button>
+</dialog>
 
-  <div class="modal" id="reset-modal">
-    <div class="modal-content" style="text-align: center;">
-      <h3 style="margin-bottom: 15px; color: var(--text);">تأكيد صكة جديدة</h3>
-      <p style="margin-bottom: 20px; color: var(--text-dim); font-size: 0.95rem; line-height: 1.5;">هل أنت متأكد من بدء صكة جديدة؟<br>يرجى تحديد حالة الفريقين:</p>
-      <div style="display: flex; gap: 10px; flex-direction: column;">
-        <button class="btn-save-edit" onclick="executeReset(false)">نفس الفريق (إكمال النتيجة)</button>
-        <button class="btn-toggle-theme" style="background: var(--danger); color: #fff; border:none;" onclick="executeReset(true)">فريق جديد (تصفير النتيجة)</button>
-        <button class="btn-back" onclick="toggleModal('reset-modal')">إلغاء الرجوع</button>
-      </div>
-    </div>
-  </div>
+<dialog id="edit">
+  <h3 id="editTitle"></h3>
+  <div class="two"><input id="edUs" type="number" inputmode="numeric" aria-label="لنا"><input id="edThem" type="number" inputmode="numeric" aria-label="لهم"></div>
+  <button class="primary" onclick="saveEdit()">حفظ التعديل</button>
+  <button onclick="hide('edit')">إلغاء</button>
+</dialog>
 
-  <div class="modal" id="save-game-modal">
-    <div class="modal-content">
-      <div class="settings-header"><span>حفظ الصكة</span><button class="close-btn" onclick="toggleModal('save-game-modal')">×</button></div>
-      
-      <div class="setting-group us">
-        <label style="color: var(--us-color);">أسماء فريق (لنا):</label>
-        <div style="display: flex; gap:10px;">
-          <input type="text" id="player-us-1" class="text-input" placeholder="اللاعب الأول">
-          <input type="text" id="player-us-2" class="text-input" placeholder="اللاعب الثاني">
-        </div>
-      </div>
+<dialog id="winner">
+  <h3 id="winTitle"></h3><p id="winScore"></p>
+  <button onclick="stopSounds()">إيقاف الصوت</button>
+  <button class="primary" onclick="show('reset')">صكة جديدة</button>
+  <button onclick="hide('winner');show('saveGame')">حفظ الصكة</button>
+  <button onclick="hide('winner')">العودة للنشرة</button>
+</dialog>
 
-      <div class="setting-group them">
-        <label style="color: var(--them-color);">أسماء فريق (لهم):</label>
-        <div style="display: flex; gap:10px;">
-          <input type="text" id="player-them-1" class="text-input" placeholder="اللاعب الأول">
-          <input type="text" id="player-them-2" class="text-input" placeholder="اللاعب الثاني">
-        </div>
-      </div>
+<dialog id="reset">
+  <h3>بدء صكة جديدة</h3>
+  <button class="primary" onclick="newGame(false)">نفس الفرق (يبقى عداد الفوز)</button>
+  <button onclick="newGame(true)">فرق جديدة (تصفير العداد)</button>
+  <button onclick="hide('reset')">إلغاء</button>
+</dialog>
 
-      <div class="setting-group">
-        <label>ملاحظات (اختياري):</label>
-        <textarea id="game-note" class="text-input text-area" placeholder="اكتب ملاحظة حول الصكة..."></textarea>
-      </div>
+<dialog id="saveGame">
+  <h3>حفظ الصكة</h3>
+  <div class="two"><input id="p1" placeholder="لنا: اللاعب الأول"><input id="p2" placeholder="لنا: اللاعب الثاني"><input id="p3" placeholder="لهم: اللاعب الأول"><input id="p4" placeholder="لهم: اللاعب الثاني"></div>
+  <textarea id="note" placeholder="ملاحظة (اختياري)"></textarea>
+  <button class="primary" onclick="saveGame()">حفظ</button>
+  <button onclick="hide('saveGame')">إلغاء</button>
+</dialog>
 
-      <button class="btn-save-edit" onclick="saveGameToArchive()">تأكيد الحفظ ✓</button>
-    </div>
-  </div>
-
-  <div class="modal" id="archive-modal">
-    <div class="modal-content">
-      <div class="settings-header"><span>الأرشيف</span><button class="close-btn" onclick="toggleModal('archive-modal')">×</button></div>
-      <ul class="archive-list" id="archive-list-container"></ul>
-    </div>
-  </div>
-
-  <div class="modal" id="archive-details-modal">
-    <div class="modal-content">
-      <div class="settings-header"><span>تفاصيل الصكة</span><button class="close-btn" onclick="toggleModal('archive-details-modal')">×</button></div>
-      <div id="archive-details-content"></div>
-      <input type="hidden" id="current-archive-id">
-      <button class="btn-toggle-theme btn-share" onclick="shareArchive()">مشاركة الصكة 📤</button>
-      <button class="btn-toggle-theme btn-delete" onclick="deleteArchive()">حذف الصكة 🗑️</button>
-    </div>
-  </div>
-
-</div>
+<dialog id="archive">
+  <h3>الأرشيف <button onclick="hide('archive')">إغلاق</button></h3>
+  <div id="archiveList"></div>
+</dialog>
 
 <script>
-  // ==========================================
-  // المتغيرات الأساسية
-  // ==========================================
-  let totalUs = 0, totalThem = 0, history = [], round = 0, voices = [], wakeLock = null;
-  let savedArchive = []; 
-  
-  // متغيرات الستريك والانتصارات
-  let winsUs = 0, winsThem = 0, currentStreakUs = 0, currentStreakThem = 0;
-  let gameEnded = false; // لمنع احتساب الفوز أكثر من مرة لنفس الصكة
-  let prevStreakState = null; // لحفظ حالة الستريك في حال التراجع عن الفوز
-  
-  const effectSounds = [
-    'https://www.myinstants.com/media/sounds/africa-crying-laugh-commercial.mp3', 
-    'https://www.myinstants.com/media/sounds/dnlwd-sdy-mrg-mynkhrft.mp3',         
-    'https://www.myinstants.com/media/sounds/-audiotrimmer_9dvaFN0.mp3',          
-    'https://www.myinstants.com/media/sounds/ankara-messi.mp3'                    
-  ];
-  let currentAudio = null; 
+const $ = id => document.getElementById(id);
+const show = id => { if (!$(id).open) $(id).showModal(); };
+const hide = id => $(id).close();
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return localStorage.getItem(k) ?? d; } };
+const save = (k, v) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
-  window.onload = function() {
-    loadData();
-    loadSettings();
-    loadArchive(); 
-    
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = populateVoices;
-      populateVoices();
-      
-      const voiceSelect = document.getElementById('voice-select');
-      if (voiceSelect) {
-        voiceSelect.addEventListener('mousedown', populateVoices);
-        voiceSelect.addEventListener('touchstart', populateVoices);
-      }
-    }
+/* ===== الحالة: الفايز والعداد ينحسبون من الجولات، ما يتخزنون ===== */
+let state = load('baloot_state', null) || migrate();
+function migrate() {
+  const d = load('baloot_data', {}), s = load('baloot_streak', {});
+  const base = d.gameEnded && d.prevStreakState ? JSON.parse(d.prevStreakState) : s;
+  return { rounds: d.history || [], base: { winsUs:0, winsThem:0, currentStreakUs:0, currentStreakThem:0, ...base } };
+}
+const total = k => state.rounds.reduce((s, r) => s + r[k], 0);
+function winner() {
+  const u = total('us'), t = total('them');
+  return Math.max(u, t) < CONFIG.winScore || u === t ? null : u > t ? 'us' : 'them';
+}
+function tally() {
+  const b = { ...state.base }, w = winner();
+  if (w === 'us') { b.winsUs++; b.currentStreakUs++; b.currentStreakThem = 0; }
+  if (w === 'them') { b.winsThem++; b.currentStreakThem++; b.currentStreakUs = 0; }
+  return b;
+}
 
-    setTimeout(() => document.getElementById('splash-screen').classList.add('hidden'), 3000);
-  };
+function render() {
+  const b = tally();
+  const icon = (mine, other) => mine >= 3 ? '🚀' : mine === 2 ? '🔥' : other >= 3 ? '🚑' : other === 2 ? '💤' : '';
+  $('scoreUs').textContent = total('us');
+  $('scoreThem').textContent = total('them');
+  $('winsUs').textContent = `الصكات ${b.winsUs} ${icon(b.currentStreakUs, b.currentStreakThem)}`;
+  $('winsThem').textContent = `الصكات ${b.winsThem} ${icon(b.currentStreakThem, b.currentStreakUs)}`;
+  $('undoBtn').disabled = !state.rounds.length;
+  $('history').innerHTML = state.rounds.map((r, i) =>
+    `<li onclick="openEdit(${i})"><span>${r.us}</span><small>جولة ${i + 1}</small><span>${r.them}</span></li>`
+  ).reverse().join('') || '<li class="empty">سجّل أول جولة من تحت</li>';
+  save('baloot_state', state);
+}
 
-  function toggleModal(id) {
-    const m = document.getElementById(id);
-    m.style.display = (m.style.display === 'flex') ? 'none' : 'flex';
+/* ===== الجولات ===== */
+const num = id => Math.max(0, parseInt($(id).value) || 0);
+function register() {
+  const us = num('inUs'), them = num('inThem');
+  if (!us && !them) return;
+  if (winner()) return show('winner'), fillWinner();
+  state.rounds.push({ us, them });
+  $('inUs').value = $('inThem').value = '';
+  document.activeElement.blur();
+  render();
+  react({ us, them });
+}
+let editing;
+function openEdit(i) {
+  editing = i;
+  $('editTitle').textContent = `تعديل الجولة ${i + 1}`;
+  $('edUs').value = state.rounds[i].us;
+  $('edThem').value = state.rounds[i].them;
+  show('edit');
+}
+function saveEdit() {
+  const r = { us: num('edUs'), them: num('edThem') };
+  state.rounds[editing] = r;
+  hide('edit'); render(); react(r);
+}
+function undo() { stopSounds(); state.rounds.pop(); render(); }
+function newGame(newTeams) {
+  stopSounds();
+  state.base = newTeams ? { winsUs:0, winsThem:0, currentStreakUs:0, currentStreakThem:0 } : tally();
+  state.rounds = [];
+  ['reset','winner'].forEach(hide);
+  render();
+}
+function fillWinner() {
+  $('winTitle').textContent = winner() === 'us' ? 'مبروك فزتوا! 🎉' : 'هاردلك فازوا! 💔';
+  $('winScore').textContent = `لنا ${total('us')} - لهم ${total('them')}`;
+}
+function react(r) {
+  const w = winner();
+  if (w) {
+    fillWinner(); show('winner');
+    const loser = total(w === 'us' ? 'them' : 'us');
+    playRandom(loser === 0 && pool('kaboot').length ? 'kaboot' : 'end');
+  } else if (r.us + r.them >= CONFIG.zeroMinPoints && (!r.us || !r.them)) {
+    playRandom('zero', speakScore);
+  } else { stopSounds(); speakScore(); }
+}
+
+/* ===== الصوت ===== */
+let custom = [], off = load('baloot_off', []), current, finishNow, timer, speakTimer;
+const players = {};
+const db = new Promise((ok, no) => {
+  const q = indexedDB.open('baloot', 1);
+  q.onupgradeneeded = () => q.result.createObjectStore('sounds', { keyPath: 'id' });
+  q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error);
+});
+async function tx(mode, fn) {
+  const t = (await db).transaction('sounds', mode), q = fn(t.objectStore('sounds'));
+  return new Promise((ok, no) => { t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); });
+}
+const allSounds = cat => [
+  ...CONFIG.sounds[cat].map(([name, url]) => ({ id: url, name, url })),
+  ...custom.filter(s => s.cat === cat)
+];
+const pool = cat => allSounds(cat).filter(s => !off.includes(s.id));
+function player(s) {
+  if (!players[s.id]) {
+    players[s.id] = new Audio(s.url || URL.createObjectURL(s.blob));
+    players[s.id].preload = 'auto';
   }
+  return players[s.id];
+}
+function stopSounds() {
+  clearTimeout(timer); clearTimeout(speakTimer);
+  speechSynthesis?.cancel();
+  if (current) { current.onended = current.onerror = current.onplaying = null; current.pause(); current = null; }
+  $('skip').hidden = true;
+}
+function skipSound() { finishNow?.(); }
+function play(s, cat, done) {
+  stopSounds();
+  const a = current = player(s);
+  finishNow = () => { stopSounds(); done?.(); };
+  a.onended = a.onerror = finishNow;
+  a.onplaying = () => { clearTimeout(timer); timer = setTimeout(finishNow, CONFIG.maxSeconds[cat] * 1000); };
+  a.currentTime = s.start || 0;
+  timer = setTimeout(finishNow, 2500);
+  $('skip').hidden = !!document.querySelector('dialog[open]');
+  a.play().catch(() => { if (current === a) finishNow(); });
+}
+function playRandom(cat, done) {
+  const list = pool(cat);
+  if (list.length) play(list[Math.floor(Math.random() * list.length)], cat, done);
+  else { stopSounds(); done?.(); }
+}
+function speakScore() {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  clearTimeout(speakTimer);
+  speakTimer = setTimeout(() => {
+    const u = new SpeechSynthesisUtterance(`لنا ${total('us')}، لهم ${total('them')}`);
+    const v = speechSynthesis.getVoices().find(v => v.name === $('voice').value);
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : 'ar-SA';
+    speechSynthesis.speak(u);
+  }, 50);
+}
+function voices() {
+  const list = (window.speechSynthesis?.getVoices() || []).filter(v => v.lang.toLowerCase().startsWith('ar'));
+  $('voice').innerHTML = '<option value="">صوت التلفون الافتراضي</option>' +
+    list.map(v => `<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+  $('voice').value = load('baloot_voice', '');
+}
 
-  // ==========================================
-  // إدارة المظهر والألوان
-  // ==========================================
-  function toggleTheme() {
-    const isLight = document.body.classList.toggle('light-theme');
-    localStorage.setItem('baloot_theme', isLight ? 'light' : 'dark');
-    updateMetaColor();
-  }
-
-  function setThemePalette(index, btn) {
-    document.body.setAttribute('data-palette', index);
-    localStorage.setItem('baloot_palette', index);
-    
-    document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
-    if(btn) {
-      btn.classList.add('active');
-    } else {
-      const btns = document.querySelectorAll('.color-btn');
-      if(btns[index]) btns[index].classList.add('active');
-    }
-    updateMetaColor();
-  }
-
-  function updateMetaColor() {
-    const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-    if (metaThemeColor) {
-      const style = getComputedStyle(document.body);
-      metaThemeColor.setAttribute('content', style.getPropertyValue('--us-color').trim());
-    }
-  }
-
-  function loadSettings() {
-    if(localStorage.getItem('baloot_theme') === 'light') document.body.classList.add('light-theme');
-    const savedPalette = localStorage.getItem('baloot_palette') || '0';
-    setThemePalette(savedPalette, null);
-    const savedSound = localStorage.getItem('baloot_sound_effect');
-    if(savedSound) { document.getElementById('sound-select').value = savedSound; }
-  }
-
-  function saveSoundSetting() { localStorage.setItem('baloot_sound_effect', document.getElementById('sound-select').value); }
-
-  async function toggleWakeLock() {
-    if (document.getElementById('wake-lock-toggle').checked) {
-      try { wakeLock = await navigator.wakeLock.request('screen'); } catch(e){}
-    } else if(wakeLock) { wakeLock.release(); wakeLock = null; }
-  }
-
-  // ==========================================
-  // منطق الصوتيات (الجولة الصفرية المباشرة)
-  // ==========================================
-  function handleRoundAudio(u, t) {
-    if (totalUs < 152 && totalThem < 152) {
-      if ((u + t) >= 16 && (u === 0 || t === 0)) {
-        const zeroSounds = ['mafeh_mstwa.mp3', 'Klk.mp3', 'Feh_a7d.mp3', 'Mstwak_nem.mp3']; // تأكد أن الاسم مطابق تماماً في غيت هب
-        const randomAudio = zeroSounds[Math.floor(Math.random() * zeroSounds.length)];
-        
-        window.speechSynthesis.cancel();
-        let customAudio = new Audio(randomAudio);
-        
-        // مؤقت حماية لضمان عدم تعليق النشرة بأي حال من الأحوال
-        let fallbackTimer = setTimeout(() => { speakScore(); }, 3500);
-        
-        const triggerSpeak = () => {
-          clearTimeout(fallbackTimer);
-          speakScore();
-          customAudio.onended = null;
-          customAudio.onerror = null;
-        };
-        
-        customAudio.onended = triggerSpeak;
-        customAudio.onerror = triggerSpeak;
-        customAudio.play().catch(triggerSpeak);
-      } else {
-        speakScore();
-      }
-    }
-  }
-
-  // ==========================================
-  // منطق اللعبة وتسجيل النقاط
-  // ==========================================
-  function register() {
-    const inputUsElement = document.getElementById('input-us');
-    const inputThemElement = document.getElementById('input-them');
-    
-    const us = parseInt(inputUsElement.value) || 0;
-    const them = parseInt(inputThemElement.value) || 0;
-    
-    if (us === 0 && them === 0) return;
-    
-    round++;
-    totalUs += us; totalThem += them;
-    history.push({round, us, them});
-    
-    inputUsElement.value = '';
-    inputThemElement.value = '';
-    inputUsElement.blur();
-    inputThemElement.blur();
-
-    updateUI();
-    handleRoundAudio(us, them);
-    checkWin();
-  }
-
-  function checkWin() {
-    if (totalUs >= 152 || totalThem >= 152) {
-      document.getElementById('input-us').blur();
-      document.getElementById('input-them').blur();
-      
-      const card = document.getElementById('winner-card');
-      const title = document.getElementById('winner-title');
-      card.classList.remove('us-win', 'them-win');
-      
-      // احتساب الستريك والانتصارات لمرة واحدة في نهاية الصكة
-      if (!gameEnded) {
-        prevStreakState = JSON.stringify({winsUs, winsThem, currentStreakUs, currentStreakThem});
-        gameEnded = true;
-        if (totalUs >= 152 && totalUs > totalThem) {
-          winsUs++; currentStreakUs++; currentStreakThem = 0;
-        } else {
-          winsThem++; currentStreakThem++; currentStreakUs = 0;
-        }
-        updateStreakUI();
-      }
-
-      if (totalUs >= 152 && totalUs > totalThem) {
-        card.classList.add('us-win'); 
-        title.innerText = "مبروك فزتوا! 🎉";
-      } else {
-        card.classList.add('them-win'); 
-        title.innerText = "هاردلك فازوا! 💔";
-      }
-
-      if(currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
-
-      const selectedOption = document.getElementById('sound-select').value;
-      let soundUrl = '';
-      if(selectedOption === 'random') {
-        soundUrl = effectSounds[Math.floor(Math.random() * effectSounds.length)];
-      } else {
-        soundUrl = effectSounds[parseInt(selectedOption)];
-      }
-
-      currentAudio = new Audio(soundUrl);
-      currentAudio.play();
-
-      document.getElementById('winner-score').innerText = `لنا ${totalUs} - لهم ${totalThem}`;
-      toggleModal('winner-modal');
-    } else {
-      // في حال تم التراجع عن فوز بالخطأ (undo) ونزلت النتيجة عن 152
-      if (gameEnded) {
-        gameEnded = false;
-        if (prevStreakState) {
-          const s = JSON.parse(prevStreakState);
-          winsUs = s.winsUs; winsThem = s.winsThem; currentStreakUs = s.currentStreakUs; currentStreakThem = s.currentStreakThem;
-          updateStreakUI();
-        }
-      }
-    }
-  }
-
-  function openEditModal(rNum) {
-    const data = history.find(h => h.round === rNum);
-    document.getElementById('edit-round-id').value = rNum;
-    document.getElementById('edit-us').value = data.us;
-    document.getElementById('edit-them').value = data.them;
-    document.getElementById('edit-title').innerText = `تعديل الجولة ${rNum}`;
-    toggleModal('edit-modal');
-  }
-
-  function saveEdit() {
-    const rNum = parseInt(document.getElementById('edit-round-id').value);
-    const idx = history.findIndex(h => h.round === rNum);
-    
-    const currentUs = parseInt(document.getElementById('edit-us').value) || 0;
-    const currentThem = parseInt(document.getElementById('edit-them').value) || 0;
-
-    history[idx].us = currentUs;
-    history[idx].them = currentThem;
-    totalUs = history.reduce((s, c) => s + c.us, 0);
-    totalThem = history.reduce((s, c) => s + c.them, 0);
-    updateUI();
-    toggleModal('edit-modal');
-    
-    handleRoundAudio(currentUs, currentThem);
-    checkWin();
-  }
-
-  function undo() {
-    if (history.length === 0) return;
-    history.pop();
-    round = history.length > 0 ? history[history.length-1].round : 0;
-    totalUs = history.reduce((s, c) => s + c.us, 0);
-    totalThem = history.reduce((s, c) => s + c.them, 0);
-    updateUI();
-    checkWin(); // للتحقق إذا نزلنا تحت 152 لتعديل الستريك
-  }
-
-  // دوال الستريك وصكة جديدة
-  function openResetModal() {
-    document.getElementById('reset-modal').style.display = 'flex';
-  }
-
-  function executeReset(isNewTeam) {
-    if (isNewTeam) {
-      winsUs = 0; winsThem = 0;
-      currentStreakUs = 0; currentStreakThem = 0;
-      updateStreakUI();
-    }
-    
-    if(currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
-    totalUs = 0; totalThem = 0; history = []; round = 0; gameEnded = false;
-    updateUI();
-    
-    document.getElementById('reset-modal').style.display = 'none';
-    document.getElementById('winner-modal').style.display = 'none';
-  }
-
-  function updateStreakUI() {
-    let emojiUs = '', emojiThem = '';
-    
-    if (currentStreakUs === 2) { emojiUs = '🔥'; emojiThem = '💤'; }
-    else if (currentStreakUs >= 3) { emojiUs = '🚀'; emojiThem = '🚑'; }
-    else if (currentStreakThem === 2) { emojiThem = '🔥'; emojiUs = '💤'; }
-    else if (currentStreakThem >= 3) { emojiThem = '🚀'; emojiUs = '🚑'; }
-    
-    document.getElementById('streak-us').innerText = winsUs + ' ' + emojiUs;
-    document.getElementById('streak-them').innerText = winsThem + ' ' + emojiThem;
-    
-    localStorage.setItem('baloot_streak', JSON.stringify({winsUs, winsThem, currentStreakUs, currentStreakThem}));
-  }
-
-  function updateUI() {
-    document.getElementById('score-us').innerText = totalUs;
-    document.getElementById('score-them').innerText = totalThem;
-    document.getElementById('score-us').classList.add('bump');
-    document.getElementById('score-them').classList.add('bump');
-    setTimeout(() => { document.getElementById('score-us').classList.remove('bump'); document.getElementById('score-them').classList.remove('bump'); }, 300);
-    
-    const noHistory = history.length === 0;
-    document.getElementById('btn-undo').disabled = noHistory;
-    // يمكن تصفير الصكة إذا كان هناك ستريك حتى لو لم تبدأ الجولة
-    document.getElementById('btn-reset').disabled = noHistory && winsUs === 0 && winsThem === 0;
-    
-    const list = document.getElementById('history-list');
-    if(history.length === 0) { list.innerHTML = '<li class="empty-state">لم يتم تسجيل أبناط بعد</li>'; }
-    else {
-      list.innerHTML = [...history].reverse().map(h => `
-        <li class="history-item" onclick="openEditModal(${h.round})">
-          <div class="history-score us">+${h.us}</div>
-          <span class="round-badge">جولة ${h.round}</span>
-          <div class="history-score them">+${h.them}</div>
-        </li>`).join('');
-    }
-    localStorage.setItem('baloot_data', JSON.stringify({totalUs, totalThem, history, round, gameEnded, prevStreakState}));
-  }
-
-  function loadData() {
-    const d = JSON.parse(localStorage.getItem('baloot_data') || '{}');
-    if(d.history) { 
-      totalUs = d.totalUs; totalThem = d.totalThem; history = d.history; round = d.round; 
-      gameEnded = d.gameEnded || false; prevStreakState = d.prevStreakState || null;
-    }
-    
-    const s = JSON.parse(localStorage.getItem('baloot_streak') || '{}');
-    winsUs = s.winsUs || 0; winsThem = s.winsThem || 0;
-    currentStreakUs = s.currentStreakUs || 0; currentStreakThem = s.currentStreakThem || 0;
-    
-    updateUI();
-    updateStreakUI();
-  }
-
-  // ==========================================
-  // أرشيف الصكات
-  // ==========================================
-  function loadArchive() { savedArchive = JSON.parse(localStorage.getItem('baloot_archive') || '[]'); }
-
-  function openSaveGameModal() {
-    toggleModal('winner-modal');
-    document.getElementById('player-us-1').value = '';
-    document.getElementById('player-us-2').value = '';
-    document.getElementById('player-them-1').value = '';
-    document.getElementById('player-them-2').value = '';
-    document.getElementById('game-note').value = '';
-    toggleModal('save-game-modal'); 
-  }
-
-  function saveGameToArchive() {
-    const pUs1 = document.getElementById('player-us-1').value || 'لاعب 1';
-    const pUs2 = document.getElementById('player-us-2').value || 'لاعب 2';
-    const pThem1 = document.getElementById('player-them-1').value || 'لاعب 1';
-    const pThem2 = document.getElementById('player-them-2').value || 'لاعب 2';
-    const note = document.getElementById('game-note').value || 'لا يوجد ملاحظات';
-
-    const now = new Date();
-    const dateStr = now.toLocaleDateString('ar-KW');
-    const timeStr = now.toLocaleTimeString('ar-KW', {hour: '2-digit', minute:'2-digit'});
-    
-    const gameRecord = {
-      id: Date.now(), date: dateStr, time: timeStr, scoreUs: totalUs, scoreThem: totalThem,
-      playersUs: `${pUs1} و ${pUs2}`, playersThem: `${pThem1} و ${pThem2}`, note: note, rounds: [...history]
+/* ===== إدارة الأصوات ===== */
+function openSounds() { hide('settings'); renderSounds(); show('sounds'); }
+function renderSounds() {
+  const cat = $('cat').value;
+  $('limit').textContent = `يشتغل بحد أقصى ${CONFIG.maxSeconds[cat]} ثواني.`;
+  $('soundList').innerHTML = '';
+  allSounds(cat).forEach(s => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `<input class="tight" type="checkbox" style="width:22px" ${off.includes(s.id) ? '' : 'checked'}><span>${esc(s.name)}</span><button class="tight">▶</button>${s.blob ? '<button class="tight">حذف</button>' : ''}`;
+    const [on, play_, del] = row.querySelectorAll('input,button');
+    on.onchange = () => { off = on.checked ? off.filter(x => x !== s.id) : [...off, s.id]; save('baloot_off', off); };
+    play_.onclick = () => play(s, cat);
+    if (del) del.onclick = async () => {
+      if (!confirm('حذف الصوت؟')) return;
+      stopSounds();
+      await tx('readwrite', st => st.delete(s.id));
+      custom = custom.filter(x => x !== s);
+      renderSounds();
     };
-
-    savedArchive.push(gameRecord);
-    localStorage.setItem('baloot_archive', JSON.stringify(savedArchive));
-    
-    toggleModal('save-game-modal');
-    openResetModal(); // فتح نافذة تأكيد الفريق بعد الحفظ للبدء بصكة جديدة
-    alert('تم حفظ الصكة بنجاح في الأرشيف 🗂️');
-  }
-
-  function openArchiveModal() {
-    toggleModal('settings-modal'); 
-    const listContainer = document.getElementById('archive-list-container');
-    if(savedArchive.length === 0) {
-      listContainer.innerHTML = '<li class="empty-state">لا يوجد صكات محفوظة حالياً</li>';
-    } else {
-      listContainer.innerHTML = [...savedArchive].reverse().map(game => `
-        <li class="archive-item" onclick="viewArchiveDetails(${game.id})">
-          <div class="archive-item-header"><span>📅 ${game.date}</span><span>⏰ ${game.time}</span></div>
-          <div class="archive-item-score"><span style="color:var(--us-color)">لنا: ${game.scoreUs}</span> | <span style="color:var(--them-color)">لهم: ${game.scoreThem}</span></div>
-        </li>
-      `).join('');
-    }
-    toggleModal('archive-modal');
-  }
-
-  function viewArchiveDetails(gameId) {
-    const game = savedArchive.find(g => g.id === gameId);
-    if(!game) return;
-    document.getElementById('current-archive-id').value = gameId;
-    
-    let roundsHtml = game.rounds.map(r => `
-      <div class="details-round"><span style="color:var(--them-color)">+${r.them}</span><span style="color:var(--text-dim)">جولة ${r.round}</span><span style="color:var(--us-color)">+${r.us}</span></div>
-    `).join('');
-
-    const contentHtml = `
-      <div class="details-box"><h4>النشرة النهائية 🏆</h4><div style="text-align:center; font-size:1.5rem; font-weight:900; margin-bottom:10px;"><span style="color:var(--us-color)">${game.scoreUs}</span> - <span style="color:var(--them-color)">${game.scoreThem}</span></div><div><strong>التاريخ:</strong> ${game.date} | <strong>الوقت:</strong> ${game.time}</div></div>
-      <div class="details-box"><h4>اللاعبين 👥</h4><div><strong style="color:var(--us-color)">فريق لنا:</strong> ${game.playersUs}</div><div><strong style="color:var(--them-color)">فريق لهم:</strong> ${game.playersThem}</div></div>
-      <div class="details-box"><h4>تفاصيل الجولات 📝</h4><div style="display:flex; justify-content:space-between; margin-bottom:5px; font-weight:bold;"><span>لهم</span><span>الرقم</span><span>لنا</span></div>${roundsHtml}</div>
-      <div class="details-box"><h4>الملاحظات 📌</h4><div>${game.note}</div></div>
-    `;
-    document.getElementById('archive-details-content').innerHTML = contentHtml;
-    toggleModal('archive-modal');
-    toggleModal('archive-details-modal');
-  }
-
-  function shareArchive() {
-    const gameId = parseInt(document.getElementById('current-archive-id').value);
-    const game = savedArchive.find(g => g.id === gameId);
-    if(!game) return;
-
-    let textToShare = `*صكة بلوت 🃏*\nالتاريخ: ${game.date} - ${game.time}\n\n*النتيجة النهائية 🏆*\nلنا (${game.playersUs}): ${game.scoreUs}\nلهم (${game.playersThem}): ${game.scoreThem}\n\n*تفصيل الجولات 📝*\n`;
-    game.rounds.forEach(r => { textToShare += `جولة ${r.round} ◀️ لنا: ${r.us} | لهم: ${r.them}\n`; });
-    if(game.note && game.note !== 'لا يوجد ملاحظات') { textToShare += `\n*الملاحظات 📌*\n${game.note}\n`; }
-
-    navigator.clipboard.writeText(textToShare).then(() => {
-      alert('تم نسخ تفاصيل الصكة بنجاح، يمكنك لصقها وإرسالها! 📤');
-    }).catch(err => { alert('حدث خطأ أثناء النسخ.'); });
-  }
-
-  function deleteArchive() {
-    if(!confirm('هل أنت متأكد من حذف هذه الصكة نهائياً؟ 🗑️')) return;
-    const gameId = parseInt(document.getElementById('current-archive-id').value);
-    savedArchive = savedArchive.filter(g => g.id !== gameId);
-    localStorage.setItem('baloot_archive', JSON.stringify(savedArchive));
-    toggleModal('archive-details-modal');
-    openArchiveModal(); 
-  }
-
-  // ==========================================
-  // محرك القارئ الصوتي
-  // ==========================================
-  function populateVoices() {
-    const s = document.getElementById('voice-select');
-    if (!s) return; 
-    let availableVoices = window.speechSynthesis.getVoices();
-    voices = availableVoices.filter(v => v.lang.toLowerCase().startsWith('ar'));
-    if (voices.length > 0) {
-      const savedVoice = localStorage.getItem('baloot_voice');
-      s.innerHTML = voices.map(v => `<option value="${v.name}">${v.name}</option>`).join('');
-      if (savedVoice) { s.value = savedVoice; }
-    } else {
-      s.innerHTML = '<option value="">اضغط هنا لتحديث الأصوات</option>';
-    }
-  }
-
-  function saveVoice() { localStorage.setItem('baloot_voice', document.getElementById('voice-select').value); }
-
-  function speakScore() {
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel(); 
-    setTimeout(() => {
-      const text = `لنا ${totalUs}، لهم ${totalThem}`;
-      const u = new SpeechSynthesisUtterance(text);
-      const s = document.getElementById('voice-select');
-      if (s && s.value) { const v = voices.find(v => v.name === s.value); if(v) u.voice = v; }
-      u.lang = 'ar-SA';
-      window.speechSynthesis.speak(u);
-    }, 50);
-  }
-
-  document.getElementById('input-us').addEventListener('input', function() {
-    if(this.value.length === 2) { if(document.getElementById('input-them').value === '') { document.getElementById('input-them').focus(); } }
+    $('soundList').append(row);
   });
+}
+async function addSound(blob, cat, start) {
+  const s = { id: 'u' + Date.now(), cat, start, blob, name: $('soundName').value.trim() || 'صوتي' };
+  try { await tx('readwrite', st => st.put(s)); }
+  catch { return alert('ما انحفظ الصوت. تأكد من مساحة التلفون وجرب مرة ثانية.'); }
+  custom.push(s);
+  $('soundName').value = $('soundFile').value = $('soundStart').value = '';
+  renderSounds();
+}
+function uploadSound() {
+  const f = $('soundFile').files[0];
+  if (!f) return alert('اختر ملف صوت أول');
+  addSound(f, $('cat').value, Math.max(0, +$('soundStart').value || 0));
+}
+let recorder;
+async function record() {
+  if (recorder) return recorder.state === 'recording' && recorder.stop();
+  stopSounds();
+  const cat = $('cat').value;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const chunks = [];
+    recorder = new MediaRecorder(stream);
+    const limit = setTimeout(() => record(), CONFIG.maxSeconds[cat] * 1000);
+    recorder.ondataavailable = e => chunks.push(e.data);
+    recorder.onstop = () => {
+      clearTimeout(limit);
+      stream.getTracks().forEach(t => t.stop());
+      addSound(new Blob(chunks, { type: recorder.mimeType }), cat, 0);
+      recorder = null;
+      $('recBtn').textContent = 'ابدأ التسجيل';
+    };
+    recorder.start();
+    $('recBtn').textContent = '⏹ أوقف واحفظ';
+  } catch { recorder = null; alert('ما قدرت أسجل. اسمح للتطبيق باستخدام المايك من إعدادات التلفون.'); }
+}
+$('sounds').addEventListener('close', () => { if (recorder?.state === 'recording') recorder.stop(); stopSounds(); });
 
-  document.getElementById('input-them').addEventListener('input', function() {
-    if(this.value.length === 2) { if(document.getElementById('input-us').value === '') { document.getElementById('input-us').focus(); } }
+/* ===== الأرشيف ===== */
+const archive = () => load('baloot_archive', []);
+function saveGame() {
+  const v = (id, d) => $(id).value.trim() || d, now = new Date();
+  save('baloot_archive', [...archive(), {
+    id: Date.now(), date: now.toLocaleDateString('ar-KW'), time: now.toLocaleTimeString('ar-KW', { hour:'2-digit', minute:'2-digit' }),
+    scoreUs: total('us'), scoreThem: total('them'),
+    playersUs: `${v('p1','لاعب 1')} و ${v('p2','لاعب 2')}`, playersThem: `${v('p3','لاعب 1')} و ${v('p4','لاعب 2')}`,
+    note: v('note',''), rounds: state.rounds.map((r, i) => ({ round: i + 1, ...r }))
+  }]);
+  ['p1','p2','p3','p4','note'].forEach(id => $(id).value = '');
+  hide('saveGame'); show('reset');
+}
+const gameText = g => `*صكة بلوت 🃏*\n${g.date} - ${g.time}\nلنا (${g.playersUs}): ${g.scoreUs}\nلهم (${g.playersThem}): ${g.scoreThem}\n\n` +
+  g.rounds.map(r => `جولة ${r.round}: لنا ${r.us} | لهم ${r.them}`).join('\n') + (g.note ? `\n\n${g.note}` : '');
+function openArchive() { hide('settings'); renderArchive(); show('archive'); }
+function renderArchive() {
+  const list = archive().reverse();
+  $('archiveList').innerHTML = list.map(g =>
+    `<details><summary class="row">${esc(g.date)}، لنا ${g.scoreUs} لهم ${g.scoreThem}</summary><p style="white-space:pre-wrap">${esc(gameText(g))}</p><div class="row"><button onclick="shareGame(${g.id})">مشاركة</button><button onclick="deleteGame(${g.id})">حذف</button></div></details>`
+  ).join('') || '<p>ما فيه صكات محفوظة. احفظ صكة من نافذة الفوز.</p>';
+}
+async function shareGame(id) {
+  const text = gameText(archive().find(g => g.id === id));
+  try {
+    if (navigator.share) await navigator.share({ text });
+    else { await navigator.clipboard.writeText(text); alert('انتسخت'); }
+  } catch {}
+}
+function deleteGame(id) {
+  if (!confirm('حذف الصكة نهائياً؟')) return;
+  save('baloot_archive', archive().filter(g => g.id !== id));
+  renderArchive();
+}
+
+/* ===== المظهر والشاشة ===== */
+const look = { dark: load('baloot_theme', 'dark') !== 'light', classic: load('baloot_classic', false), palette: +load('baloot_palette', 0) };
+function applyLook() {
+  document.body.classList.toggle('dark', look.dark);
+  document.body.classList.toggle('classic', look.classic);
+  const p = CONFIG.palettes[look.palette], i = look.dark ? 2 : 0;
+  document.body.style.setProperty('--us', p[i]);
+  document.body.style.setProperty('--them', p[i + 1]);
+  $('lookBtn').textContent = look.classic ? 'الواجهة الجديدة' : 'العودة للواجهة القديمة';
+  $('palettes').innerHTML = CONFIG.palettes.map((c, n) =>
+    `<button class="dot" aria-label="ألوان ${n + 1}" onclick="setPalette(${n})" style="background:linear-gradient(135deg,${c[i]} 50%,${c[i+1]} 50%);${n === look.palette ? 'outline:3px solid var(--ink)' : ''}"></button>`).join('');
+  save('baloot_theme', look.dark ? 'dark' : 'light');
+  save('baloot_classic', look.classic);
+  save('baloot_palette', look.palette);
+}
+function toggleLook(k) { look[k] = !look[k]; applyLook(); }
+function setPalette(n) { look.palette = n; applyLook(); }
+let lock;
+async function keepAwake() {
+  try {
+    if ($('wake').checked) lock = await navigator.wakeLock.request('screen');
+    else await lock?.release();
+  } catch { $('wake').checked = false; }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && $('wake').checked) keepAwake(); });
+
+/* ===== التشغيل ===== */
+let jump;
+[['inUs','inThem'], ['inThem','inUs']].forEach(([a, b]) => {
+  $(a).addEventListener('input', () => {
+    clearTimeout(jump);
+    const v = $(a).value;
+    if (v.length === 2 && !$(b).value) jump = setTimeout(() => { if (document.activeElement === $(a)) $(b).focus(); }, v[0] === '1' ? 700 : 0);
   });
-
-  if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js'); }); }
+  $(a).addEventListener('keydown', e => { if (e.key === 'Enter') register(); });
+});
+$('cat').innerHTML = Object.entries(CONFIG.categories).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+$('author').textContent = `تطوير: ${CONFIG.author}`;
+applyLook(); render(); voices();
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = voices;
+Object.keys(CONFIG.sounds).forEach(c => CONFIG.sounds[c].forEach(([name, url]) => player({ id: url, url })));
+tx('readonly', s => s.getAll()).then(list => { custom = list; list.forEach(player); }).catch(() => {});
+setTimeout(() => $('splash').hidden = true, CONFIG.splashMs);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>
