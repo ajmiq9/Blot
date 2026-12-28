@@ -28,29 +28,29 @@ const CONFIG = {
   // إيموجي الستريك: from = عدد الفوز المتتالي، winner للفايز و loser للخسران
   streaks: [
     { from: 2, winner: '🔥', loser: '💤' },
-    { from: 3, winner: '🚀', loser: '🚑' },
-    // { from: 4, winner: '👑', loser: '🤡' },
-    // { from: 5, winner: '🐐', loser: '⚰️' },
+    { from: 3, winner: '🔪', loser: '🚑' },
+    { from: 4, winner: '🏆', loser: '🪦' },
+    { from: 5, winner: '☢️', loser: '💅' },
   ],
   emoji: { win: '🎉', lose: '💔', settings: '⚙️', speak: '🔊' },
 
   // ألوان الواجهة الجديدة والقديمة (نهاري وليلي)
   colors: {
     newLight: {
-      background: '#123c36',      // خلفية التطبيق
-      card: '#f6f1e3',            // ورقة النشرة والنوافذ
+      background: '#0f352f',      // خلفية التطبيق
+      card: '#f8f4ea',            // ورقة النشرة والنوافذ
       text: '#1d1b18',            // الكتابة
-      mutedText: '#736c60',       // الكتابة الخفيفة
-      border: '#cfc5ae',          // الخطوط والحدود
+      mutedText: '#625b50',       // الكتابة الخفيفة
+      border: '#dfd7c5',          // الخطوط والحدود
       field: '#fffdf6',           // خلفية الخانات والأزرار
       registerText: '#ffffff',    // كتابة زر سجّل
-      splashText: '#ffffff',      // كتابة شاشة البداية
-      shadow: '#00000066',        // ظل الورقة
-      overlay: '#000000bb'        // التعتيم خلف النوافذ
+      splashText: '#f8f4ea',      // كتابة شاشة البداية
+      shadow: '#00000033',        // ظل الورقة
+      overlay: '#081a17cc'        // التعتيم خلف النوافذ
     },
     newDark: {
-      background: '#07110f', card: '#14201d', text: '#f2eee2', mutedText: '#9aa59f', border: '#2e403b',
-      field: '#0d1715', registerText: '#000000', splashText: '#ffffff', shadow: '#00000066', overlay: '#000000bb'
+      background: '#07110f', card: '#14201d', text: '#f2eee2', mutedText: '#9aa59f', border: '#253833',
+      field: '#0d1715', registerText: '#0a1412', splashText: '#ffffff', shadow: '#00000066', overlay: '#040a09cc'
     },
     oldLight: {
       background: '#f4f4f9', card: '#ffffff', text: '#12121a', mutedText: '#50506b', border: '#00000022',
@@ -64,11 +64,12 @@ const CONFIG = {
 
   // ألوان الفريقين: us = لنا ، them = لهم
   teamColors: [
-    { light: { us: '#08705a', them: '#b3263e' }, dark: { us: '#4fffb0', them: '#ff6b8a' } },
-    { light: { us: '#1565a8', them: '#b85a12' }, dark: { us: '#4facfe', them: '#ff9a44' } },
-    { light: { us: '#3348c4', them: '#9c1878' }, dark: { us: '#f5c842', them: '#b366ff' } },
-    { light: { us: '#2d6a4f', them: '#c00424' }, dark: { us: '#a8ff78', them: '#ff5c5c' } }
+    { light: { us: '#0f766e', them: '#be123c' }, dark: { us: '#34d399', them: '#fb7185' } },
+    { light: { us: '#1d4ed8', them: '#c2410c' }, dark: { us: '#60a5fa', them: '#fb923c' } },
+    { light: { us: '#6d28d9', them: '#b45309' }, dark: { us: '#a78bfa', them: '#fbbf24' } },
+    { light: { us: '#0e7490', them: '#a21caf' }, dark: { us: '#22d3ee', them: '#e879f9' } }
   ]
+
 };
 </script>
 <style>
