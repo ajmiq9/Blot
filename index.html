@@ -15,74 +15,110 @@ const CONFIG = {
   zeroMinPoints: 16,        // أقل نقاط للجولة عشان تنحسب صفرية
   splashMs: 500,
   author: 'سلطان',
-  maxSeconds: { zero: 6, end: 15, kaboot: 15 },  // أقصى مدة تشغيل وتسجيل
-  categories: { zero: 'جولة صفرية', end: 'ختام الصكة', kaboot: 'صكة صفرية (الخسران 0)' },
+  maxSeconds: { zero: 6, end: 15 },  // أقصى مدة تشغيل وتسجيل
+  categories: { zero: 'جولة صفرية', end: 'ختام الصكة' },
   sounds: {                 // الأصوات الأساسية: [الاسم، الرابط]
     zero: [['مافيه مستوى','mafeh_mstwa.mp3'],['كلك','Klk.mp3'],['فيه أحد','Feh_a7d.mp3'],['مستواك نم','Mstwak_nem.mp3']],
     end: [['ضحك','https://www.myinstants.com/media/sounds/africa-crying-laugh-commercial.mp3'],
           ['دجاج','https://www.myinstants.com/media/sounds/dnlwd-sdy-mrg-mynkhrft.mp3'],
           ['أسم أمك','https://www.myinstants.com/media/sounds/-audiotrimmer_9dvaFN0.mp3'],
-          ['أنكارا ميسي','https://www.myinstants.com/media/sounds/ankara-messi.mp3']],
-    kaboot: []
+          ['أنكارا ميسي','https://www.myinstants.com/media/sounds/ankara-messi.mp3']]
   },
-  // ألوان الفريقين: [لنا نهاري، لهم نهاري، لنا ليلي، لهم ليلي]
-  palettes: [['#08705a','#b3263e','#4fffb0','#ff6b8a'],['#1565a8','#b85a12','#4facfe','#ff9a44'],
-             ['#3348c4','#9c1878','#f5c842','#b366ff'],['#2d6a4f','#c00424','#a8ff78','#ff5c5c']]
+
+  // إيموجي الستريك: from = عدد الفوز المتتالي، winner للفايز و loser للخسران
+  streaks: [
+    { from: 2, winner: '🔥', loser: '💤' },
+    { from: 3, winner: '🚀', loser: '🚑' },
+    // { from: 4, winner: '👑', loser: '🤡' },
+    // { from: 5, winner: '🐐', loser: '⚰️' },
+  ],
+  emoji: { win: '🎉', lose: '💔', settings: '⚙️', speak: '🔊' },
+
+  // ألوان الواجهة الجديدة والقديمة (نهاري وليلي)
+  colors: {
+    newLight: {
+      background: '#123c36',      // خلفية التطبيق
+      card: '#f6f1e3',            // ورقة النشرة والنوافذ
+      text: '#1d1b18',            // الكتابة
+      mutedText: '#736c60',       // الكتابة الخفيفة
+      border: '#cfc5ae',          // الخطوط والحدود
+      field: '#fffdf6',           // خلفية الخانات والأزرار
+      registerText: '#ffffff',    // كتابة زر سجّل
+      splashText: '#ffffff',      // كتابة شاشة البداية
+      shadow: '#00000066',        // ظل الورقة
+      overlay: '#000000bb'        // التعتيم خلف النوافذ
+    },
+    newDark: {
+      background: '#07110f', card: '#14201d', text: '#f2eee2', mutedText: '#9aa59f', border: '#2e403b',
+      field: '#0d1715', registerText: '#000000', splashText: '#ffffff', shadow: '#00000066', overlay: '#000000bb'
+    },
+    oldLight: {
+      background: '#f4f4f9', card: '#ffffff', text: '#12121a', mutedText: '#50506b', border: '#00000022',
+      field: '#f0f0f5', registerText: '#ffffff', splashText: '#12121a', shadow: '#00000000', overlay: '#000000bb'
+    },
+    oldDark: {
+      background: '#0a0a0f', card: '#12121a', text: '#f0f0f0', mutedText: '#8e8eab', border: '#ffffff11',
+      field: '#1a1a28', registerText: '#ffffff', splashText: '#f0f0f0', shadow: '#00000000', overlay: '#000000bb'
+    }
+  },
+
+  // ألوان الفريقين: us = لنا ، them = لهم
+  teamColors: [
+    { light: { us: '#08705a', them: '#b3263e' }, dark: { us: '#4fffb0', them: '#ff6b8a' } },
+    { light: { us: '#1565a8', them: '#b85a12' }, dark: { us: '#4facfe', them: '#ff9a44' } },
+    { light: { us: '#3348c4', them: '#9c1878' }, dark: { us: '#f5c842', them: '#b366ff' } },
+    { light: { us: '#2d6a4f', them: '#c00424' }, dark: { us: '#a8ff78', them: '#ff5c5c' } }
+  ]
 };
 </script>
 <style>
-:root{--bg:#123c36;--paper:#f6f1e3;--ink:#1d1b18;--soft:#736c60;--line:#cfc5ae;--field:#fffdf6;--us:#08705a;--them:#b3263e}
-body.dark{--bg:#07110f;--paper:#14201d;--ink:#f2eee2;--soft:#9aa59f;--line:#2e403b;--field:#0d1715}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Tajawal,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
+body{font-family:Tajawal,sans-serif;background:var(--background);color:var(--text);min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
 .app{max-width:480px;margin:auto;padding:14px}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--line);background:var(--field);border-radius:6px;padding:10px;font-weight:700}
+button{cursor:pointer;border:1px solid var(--border);background:var(--field);border-radius:6px;padding:10px;font-weight:700}
 button:disabled{opacity:.4}
-input,select,textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:10px;margin-bottom:8px}
-.sheet{background:var(--paper);border-radius:4px 4px 14px 14px;overflow:hidden;box-shadow:0 10px 30px #0006}
-.sadu{height:14px;background:conic-gradient(from 135deg at top,#a51f2d 90deg,#111 0) 0 0/18px 100%}
+input,select,textarea{width:100%;background:var(--field);border:1px solid var(--border);border-radius:6px;padding:10px;margin-bottom:8px}
+.sheet{background:var(--card);border-radius:4px 4px 14px 14px;overflow:hidden;box-shadow:0 10px 30px var(--shadow)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .team{text-align:center;padding:10px;color:var(--us)}
-.team+.team{color:var(--them);border-inline-start:3px double var(--line)}
-.team b{font-family:'Reem Kufi';font-size:1.5rem}
-.team small{display:block;color:var(--soft);min-height:1.5em}
+.team+.team{color:var(--them);border-inline-start:3px double var(--border)}
+.team b{font-family:Tajawal;font-weight:900;font-size:1.5rem}
+.team small{display:block;color:var(--mutedText);min-height:1.5em}
 .score{font:700 4.6rem/1.1 'Reem Kufi'}
-#history{list-style:none;height:34vh;overflow:auto;border-top:3px double var(--line)}
-#history li{display:grid;grid-template-columns:1fr auto 1fr;text-align:center;align-items:center;padding:7px;border-bottom:1px solid var(--line);font:500 1.5rem 'Reem Kufi'}
+#history{list-style:none;height:46vh;overflow:auto;border-top:3px double var(--border)}
+#history li{display:grid;grid-template-columns:1fr auto 1fr;text-align:center;align-items:center;padding:7px;border-bottom:1px solid var(--border);font:500 1.5rem 'Reem Kufi'}
 #history li span:first-child{color:var(--us)}
 #history li span:last-child{color:var(--them)}
-#history small{font:.8rem Tajawal;color:var(--soft);width:56px}
-#history .empty{display:block;font:1rem Tajawal;color:var(--soft);padding:30px}
-.entry{padding:12px;border-top:1px solid var(--line)}
-.entry input{text-align:center;font:700 1.8rem 'Reem Kufi'}
-.primary{background:var(--us);border-color:var(--us);color:#fff}
-body.dark .primary{color:#000}
+#history small{font:.8rem Tajawal;color:var(--mutedText);width:56px}
+#history .empty{display:block;font:1rem Tajawal;color:var(--mutedText);padding:30px}
+.entry{padding:12px;border-top:1px solid var(--border)}
+.entry input{text-align:center;font:700 1.8rem Tajawal}
+.primary{background:var(--us);border-color:var(--us);color:var(--registerText)}
 .row{display:flex;gap:8px;align-items:center;margin-top:8px}
 .row>*{flex:1;margin-bottom:0}
 .row>.tight{flex:none}
-dialog{margin:auto;width:92%;max-width:400px;max-height:88vh;border:0;border-radius:14px;padding:18px;background:var(--paper);color:var(--ink)}
-dialog::backdrop{background:#000b}
+dialog{margin:auto;width:92%;max-width:400px;max-height:88vh;border:0;border-radius:14px;padding:18px;background:var(--card);color:var(--text)}
+dialog::backdrop{background:var(--overlay,#000b)}
 dialog h3{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 dialog>button,.wide{width:100%;margin-top:8px}
 dialog p{margin:8px 0;line-height:1.7}
 .dot{height:40px}
-#skip{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline:25%;z-index:5;background:#111;color:#fff}
-#splash{position:fixed;inset:0;background:var(--bg);color:#fff;display:grid;place-content:center;text-align:center;z-index:9}
+#splash{position:fixed;inset:0;background:var(--background);color:var(--splashText);display:grid;place-content:center;text-align:center;z-index:9}
 #splash img{width:180px;border-radius:32px;margin-bottom:16px}
 [hidden]{display:none!important}
 /* الواجهة القديمة */
-body.classic{--bg:#f4f4f9;--paper:#fff;--ink:#12121a;--soft:#50506b;--line:#0002;--field:#f0f0f5;font-family:Tajawal}
-body.classic.dark{--bg:#0a0a0f;--paper:#12121a;--ink:#f0f0f0;--soft:#8e8eab;--line:#fff1;--field:#1a1a28}
+body.classic{font-family:Tajawal}
 .classic .sheet{background:none;box-shadow:none;overflow:visible}
-.classic .sadu{display:none}
-.classic .board,.classic .entry,.classic #history{background:var(--paper);border:1px solid var(--line);border-radius:20px;margin-bottom:16px}
+.classic .board,.classic .entry,.classic #history{background:var(--card);border:1px solid var(--border);border-radius:20px;margin-bottom:16px}
 .classic .team{border-top:4px solid var(--us);border-radius:20px}
 .classic .team+.team{border-top-color:var(--them);border-inline-start:0}
 .classic .score,.classic #history li{font-family:Tajawal;font-weight:900}
 .classic .play{display:flex;flex-direction:column}
 .classic .entry{order:-1}
-.classic .primary{background:linear-gradient(135deg,var(--us),var(--them));border:0;color:#fff;text-shadow:0 1px 3px #000a}
+.classic .primary{background:linear-gradient(135deg,var(--us),var(--them));border:0;color:var(--registerText)}
+.actions{margin-top:22px}
+.actions button{flex:1 1 0;height:48px}
 </style>
 </head>
 <body>
@@ -90,12 +126,11 @@ body.classic.dark{--bg:#0a0a0f;--paper:#12121a;--ink:#f0f0f0;--soft:#8e8eab;--li
 
 <main class="app">
   <div class="row" style="margin:0 0 10px">
-    <button onclick="show('settings')">⚙️ الإعدادات</button>
-    <button onclick="stopSounds();speakScore()">🔊 انطق النتيجة</button>
+    <button id="settingsBtn" onclick="show('settings')"></button>
+    <button id="speakBtn" onclick="stopSounds();speakScore()"></button>
   </div>
   <div class="sheet">
-    <div class="sadu"></div>
-    <div class="two board" style="gap:0">
+        <div class="two board" style="gap:0">
       <div class="team"><b>لنا</b><div class="score" id="scoreUs"></div><small id="winsUs"></small></div>
       <div class="team"><b>لهم</b><div class="score" id="scoreThem"></div><small id="winsThem"></small></div>
     </div>
@@ -106,16 +141,21 @@ body.classic.dark{--bg:#0a0a0f;--paper:#12121a;--ink:#f0f0f0;--soft:#8e8eab;--li
           <input id="inUs" type="number" inputmode="numeric" placeholder="لنا">
           <input id="inThem" type="number" inputmode="numeric" placeholder="لهم">
         </div>
-        <div class="row" style="margin:0">
-          <button id="undoBtn" onclick="undo()">تراجع</button>
-          <button class="primary" style="flex:2;font-size:1.4rem" onclick="register()">سجّل</button>
-          <button onclick="show('reset')">صكة جديدة</button>
-        </div>
+        <button class="primary wide" style="margin:0;font-size:1.5rem" onclick="register()">سجّل</button>
       </div>
     </div>
   </div>
+  <div class="row actions">
+    <button id="undoBtn" onclick="show('confirmUndo')">تراجع</button>
+    <button onclick="show('reset')">صكة جديدة</button>
+  </div>
 </main>
-<button id="skip" hidden onclick="skipSound()">تخطي الصوت</button>
+
+<dialog id="confirmUndo">
+  <h3>تمسح آخر جولة؟</h3>
+  <button class="primary" onclick="hide('confirmUndo');undo()">امسح الجولة</button>
+  <button onclick="hide('confirmUndo')">إلغاء</button>
+</dialog>
 
 <dialog id="settings">
   <h3>الإعدادات <button onclick="hide('settings')">إغلاق</button></h3>
@@ -151,10 +191,9 @@ body.classic.dark{--bg:#0a0a0f;--paper:#12121a;--ink:#f0f0f0;--soft:#8e8eab;--li
 
 <dialog id="winner">
   <h3 id="winTitle"></h3><p id="winScore"></p>
-  <button onclick="stopSounds()">إيقاف الصوت</button>
   <button class="primary" onclick="show('reset')">صكة جديدة</button>
   <button onclick="hide('winner');show('saveGame')">حفظ الصكة</button>
-  <button onclick="hide('winner')">العودة للنشرة</button>
+  <button onclick="stopSounds();hide('winner')">العودة للنشرة</button>
 </dialog>
 
 <dialog id="reset">
@@ -206,7 +245,8 @@ function tally() {
 
 function render() {
   const b = tally();
-  const icon = (mine, other) => mine >= 3 ? '🚀' : mine === 2 ? '🔥' : other >= 3 ? '🚑' : other === 2 ? '💤' : '';
+  const at = n => [...CONFIG.streaks].sort((a, b) => b.from - a.from).find(x => n >= x.from);
+  const icon = (mine, other) => at(mine)?.winner || at(other)?.loser || '';
   $('scoreUs').textContent = total('us');
   $('scoreThem').textContent = total('them');
   $('winsUs').textContent = `الصكات ${b.winsUs} ${icon(b.currentStreakUs, b.currentStreakThem)}`;
@@ -252,22 +292,21 @@ function newGame(newTeams) {
   render();
 }
 function fillWinner() {
-  $('winTitle').textContent = winner() === 'us' ? 'مبروك فزتوا! 🎉' : 'هاردلك فازوا! 💔';
+  $('winTitle').textContent = winner() === 'us' ? `مبروك فزتوا! ${CONFIG.emoji.win}` : `هاردلك فازوا! ${CONFIG.emoji.lose}`;
   $('winScore').textContent = `لنا ${total('us')} - لهم ${total('them')}`;
 }
 function react(r) {
   const w = winner();
   if (w) {
     fillWinner(); show('winner');
-    const loser = total(w === 'us' ? 'them' : 'us');
-    playRandom(loser === 0 && pool('kaboot').length ? 'kaboot' : 'end');
+    playRandom('end');
   } else if (r.us + r.them >= CONFIG.zeroMinPoints && (!r.us || !r.them)) {
     playRandom('zero', speakScore);
   } else { stopSounds(); speakScore(); }
 }
 
 /* ===== الصوت ===== */
-let custom = [], off = load('baloot_off', []), current, finishNow, timer, speakTimer;
+let custom = [], off = load('baloot_off', []), current, timer, speakTimer;
 const players = {};
 const db = new Promise((ok, no) => {
   const q = indexedDB.open('baloot', 1);
@@ -294,18 +333,15 @@ function stopSounds() {
   clearTimeout(timer); clearTimeout(speakTimer);
   speechSynthesis?.cancel();
   if (current) { current.onended = current.onerror = current.onplaying = null; current.pause(); current = null; }
-  $('skip').hidden = true;
 }
-function skipSound() { finishNow?.(); }
 function play(s, cat, done) {
   stopSounds();
   const a = current = player(s);
-  finishNow = () => { stopSounds(); done?.(); };
+  const finishNow = () => { stopSounds(); done?.(); };
   a.onended = a.onerror = finishNow;
   a.onplaying = () => { clearTimeout(timer); timer = setTimeout(finishNow, CONFIG.maxSeconds[cat] * 1000); };
   a.currentTime = s.start || 0;
   timer = setTimeout(finishNow, 2500);
-  $('skip').hidden = !!document.querySelector('dialog[open]');
   a.play().catch(() => { if (current === a) finishNow(); });
 }
 function playRandom(cat, done) {
@@ -432,12 +468,14 @@ const look = { dark: load('baloot_theme', 'dark') !== 'light', classic: load('ba
 function applyLook() {
   document.body.classList.toggle('dark', look.dark);
   document.body.classList.toggle('classic', look.classic);
-  const p = CONFIG.palettes[look.palette], i = look.dark ? 2 : 0;
-  document.body.style.setProperty('--us', p[i]);
-  document.body.style.setProperty('--them', p[i + 1]);
+  const tone = look.dark ? 'dark' : 'light';
+  const theme = CONFIG.colors[(look.classic ? 'old' : 'new') + (look.dark ? 'Dark' : 'Light')];
+  const team = CONFIG.teamColors[look.palette] || CONFIG.teamColors[0];
+  Object.entries({ ...theme, ...team[tone] }).forEach(([k, v]) => document.body.style.setProperty('--' + k, v));
+  document.querySelector('meta[name="theme-color"]').content = theme.background;
   $('lookBtn').textContent = look.classic ? 'الواجهة الجديدة' : 'العودة للواجهة القديمة';
-  $('palettes').innerHTML = CONFIG.palettes.map((c, n) =>
-    `<button class="dot" aria-label="ألوان ${n + 1}" onclick="setPalette(${n})" style="background:linear-gradient(135deg,${c[i]} 50%,${c[i+1]} 50%);${n === look.palette ? 'outline:3px solid var(--ink)' : ''}"></button>`).join('');
+  $('palettes').innerHTML = CONFIG.teamColors.map((c, n) =>
+    `<button class="dot" aria-label="ألوان ${n + 1}" onclick="setPalette(${n})" style="background:linear-gradient(135deg,${c[tone].us} 50%,${c[tone].them} 50%);${n === look.palette ? 'outline:3px solid var(--text)' : ''}"></button>`).join('');
   save('baloot_theme', look.dark ? 'dark' : 'light');
   save('baloot_classic', look.classic);
   save('baloot_palette', look.palette);
@@ -465,10 +503,12 @@ let jump;
 });
 $('cat').innerHTML = Object.entries(CONFIG.categories).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
 $('author').textContent = `تطوير: ${CONFIG.author}`;
+$('settingsBtn').textContent = `${CONFIG.emoji.settings} الإعدادات`;
+$('speakBtn').textContent = `${CONFIG.emoji.speak} انطق النتيجة`;
 applyLook(); render(); voices();
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = voices;
 Object.keys(CONFIG.sounds).forEach(c => CONFIG.sounds[c].forEach(([name, url]) => player({ id: url, url })));
-tx('readonly', s => s.getAll()).then(list => { custom = list; list.forEach(player); }).catch(() => {});
+tx('readonly', s => s.getAll()).then(list => { custom = list.map(x => x.cat === 'kaboot' ? { ...x, cat: 'end' } : x); custom.forEach(player); }).catch(() => {});
 setTimeout(() => $('splash').hidden = true, CONFIG.splashMs);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
